@@ -41,7 +41,7 @@ export const profile = {
   ],
 
   // Your CV lives at /public/cv.pdf
-  cvUrl: '/cv.pdf',
+  cvUrl: `${import.meta.env.BASE_URL}cv.pdf`,
 
   skills: {
     Languages: ['Python', 'Java', 'JavaScript', 'HTML', 'CSS', 'SQL'],

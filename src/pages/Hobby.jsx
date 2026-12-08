@@ -1,18 +1,19 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import { profile } from '../data/profile.js'
-import { postsFor, formatDate } from '../lib/posts.js'
+import { postsFor, formatDate, photoSrc } from '../lib/posts.js'
+import { getToken, signOut, livePosts, rawUrl } from '../lib/github.js'
 import Markdown from '../components/Markdown.jsx'
 import NotFound from './NotFound.jsx'
 import '../styles/hobby.css'
 
-// The editor only exists in `npm run dev`; in the built site this whole branch is removed.
-const DEV = import.meta.env.DEV
-const HobbyEditor = DEV ? lazy(() => import('../components/HobbyEditor.jsx')) : null
-const DeletePost = DEV ? lazy(() => import('../components/HobbyEditor.jsx').then((m) => ({ default: m.DeletePost }))) : null
+// The editor is only downloaded when you're signed in (/login). Visitors just read.
+const HobbyEditor = lazy(() => import('../components/HobbyEditor.jsx'))
+const DeletePost = lazy(() => import('../components/HobbyEditor.jsx').then((m) => ({ default: m.DeletePost })))
+const live = { rawUrl }
 
-function Lightbox({ photos, index, onClose, onMove }) {
+function Lightbox({ photos, index, token, onClose, onMove }) {
   useEffect(() => {
     const key = (e) => {
       if (e.key === 'Escape') onClose()
@@ -25,7 +26,7 @@ function Lightbox({ photos, index, onClose, onMove }) {
 
   return createPortal(
     <div className="lightbox" role="dialog" aria-label="Photo viewer" onClick={onClose}>
-      <img src={photos[index]} alt="" onClick={(e) => e.stopPropagation()} />
+      <img src={photoSrc(photos[index], token && live)} alt="" onClick={(e) => e.stopPropagation()} />
       {photos.length > 1 && (
         <>
           <button className="lightbox__nav lightbox__nav--prev" onClick={(e) => { e.stopPropagation(); onMove(-1) }} aria-label="Previous photo">←</button>
@@ -39,7 +40,7 @@ function Lightbox({ photos, index, onClose, onMove }) {
   )
 }
 
-function Post({ post, hobbyId, onEdit, onOpen }) {
+function Post({ post, hobbyId, token, onEdit, onDeleted, onOpen }) {
   return (
     <article className="post">
       <p className="post__date mono">{formatDate(post.date)}</p>
@@ -48,16 +49,16 @@ function Post({ post, hobbyId, onEdit, onOpen }) {
         <div className={`post__photos post__photos--${Math.min(post.photos.length, 3)}`}>
           {post.photos.map((src, i) => (
             <button key={src} className="post__photo" onClick={() => onOpen(post.photos, i)} aria-label={`Open photo ${i + 1}`}>
-              <img src={src} alt="" loading="lazy" />
+              <img src={photoSrc(src, token && live)} alt="" loading="lazy" />
             </button>
           ))}
         </div>
       )}
       {post.body && <Markdown text={post.body} />}
-      {DEV && (
+      {token && (
         <div className="post__tools">
           <button type="button" className="btn btn--small" onClick={onEdit}>✏️ Edit</button>
-          <Suspense fallback={null}><DeletePost hobby={hobbyId} post={post} /></Suspense>
+          <Suspense fallback={null}><DeletePost token={token} hobby={hobbyId} post={post} onDone={onDeleted} /></Suspense>
         </div>
       )}
     </article>
@@ -69,15 +70,38 @@ export default function Hobby() {
   const idx = profile.hobbies.findIndex((h) => h.id === id)
   const [editing, setEditing] = useState(null) // null | 'new' | post slug
   const [viewer, setViewer] = useState(null) // { photos, index }
+  const [token, setToken] = useState(getToken)
+  const [fresh, setFresh] = useState(null) // signed in: posts read straight from the repo
+  const [notice, setNotice] = useState('')
 
-  useEffect(() => setEditing(null), [id])
+  const refresh = useCallback(() => {
+    if (!token || idx === -1) return () => {}
+    let current = true // ignore a slow answer for a hobby you've already left
+    livePosts(token, id).then(
+      (list) => current && setFresh(list),
+      (e) => current && setNotice(`⚠️ ${e.message}`),
+    )
+    return () => (current = false)
+  }, [token, id, idx])
+
+  useEffect(() => {
+    setEditing(null)
+    setFresh(null)
+    setNotice('')
+    return refresh()
+  }, [refresh])
   if (idx === -1) return <NotFound />
 
   const hobby = profile.hobbies[idx]
-  const posts = postsFor(id)
+  const posts = fresh ?? postsFor(id)
   const prev = profile.hobbies[(idx - 1 + profile.hobbies.length) % profile.hobbies.length]
   const next = profile.hobbies[(idx + 1) % profile.hobbies.length]
   const done = () => setEditing(null)
+  const saved = () => {
+    setEditing(null)
+    setNotice('🌱 Saved! Visitors will see it in about 1–2 minutes, once GitHub rebuilds the site.')
+    refresh()
+  }
 
   return (
     <article className="container hobby-page">
@@ -92,32 +116,38 @@ export default function Hobby() {
         </div>
       </header>
 
-      {DEV && editing === null && (
-        <button type="button" className="btn btn--primary new-post" onClick={() => setEditing('new')}>
+      {token && (
+        <p className="mono muted owner-bar">
+          signed in · <button type="button" className="link-btn" onClick={() => { signOut(); setToken(''); setFresh(null) }}>sign out</button>
+        </p>
+      )}
+      {notice && <p className="editor__notice">{notice}</p>}
+      {token && editing === null && (
+        <button type="button" className="btn btn--primary new-post" onClick={() => { setNotice(''); setEditing('new') }}>
           ✏️ New post
         </button>
       )}
-      {DEV && editing === 'new' && (
+      {token && editing === 'new' && (
         <Suspense fallback={<p className="mono muted">opening editor…</p>}>
-          <HobbyEditor hobby={id} onDone={done} />
+          <HobbyEditor token={token} hobby={id} existingSlugs={posts.map((p) => p.slug)} onDone={done} onSaved={saved} />
         </Suspense>
       )}
 
       {posts.length === 0 && editing !== 'new' && (
         <div className="hobby-empty">
           <span aria-hidden="true">🌱</span>
-          <p>Nothing planted here yet{DEV ? ' — write your first post above.' : '. Check back soon!'}</p>
+          <p>Nothing planted here yet{token ? ' — write your first post above.' : '. Check back soon!'}</p>
         </div>
       )}
 
       <div className="posts">
         {posts.map((p) =>
-          DEV && editing === p.slug ? (
+          token && editing === p.slug ? (
             <Suspense key={p.slug} fallback={null}>
-              <HobbyEditor hobby={id} post={p} onDone={done} />
+              <HobbyEditor token={token} hobby={id} post={p} existingSlugs={posts.map((q) => q.slug)} onDone={done} onSaved={saved} />
             </Suspense>
           ) : (
-            <Post key={p.slug} post={p} hobbyId={id} onEdit={() => setEditing(p.slug)} onOpen={(photos, index) => setViewer({ photos, index })} />
+            <Post key={p.slug} post={p} hobbyId={id} token={token} onEdit={() => { setNotice(''); setEditing(p.slug) }} onDeleted={saved} onOpen={(photos, index) => setViewer({ photos, index })} />
           ),
         )}
       </div>
@@ -131,6 +161,7 @@ export default function Hobby() {
         <Lightbox
           photos={viewer.photos}
           index={viewer.index}
+          token={token}
           onClose={() => setViewer(null)}
           onMove={(d) => setViewer((v) => ({ ...v, index: (v.index + d + v.photos.length) % v.photos.length }))}
         />

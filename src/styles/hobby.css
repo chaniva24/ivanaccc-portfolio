@@ -289,6 +289,49 @@
   background: var(--rose);
   font-weight: 600;
 }
+.editor__notice {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--mint);
+  font-weight: 600;
+}
+.owner-bar {
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Sign-in page ---------- */
+.login {
+  display: grid;
+  gap: 14px;
+  max-width: 460px;
+}
+.login ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+.login input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
 
 /* ---------- Lightbox ---------- */
 .lightbox {

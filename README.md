@@ -46,24 +46,37 @@ Everything 3D is built from simple shapes in code, so there are no model files t
 
 Each hobby card on the About page opens its own page at `/about/hobbies/<id>`.
 
-**Writing a post:** run `npm run dev`, open a hobby page and click **✏️ New post**. Add a title, write
-something, drop in photos and press **Publish**. You can edit or delete posts the same way.
-Photos are shrunk to max 1600px automatically so the site stays fast.
+**Writing a post (from your phone or the live site):**
 
-Everything is saved as plain files in the project, so it ships with the site when you deploy:
+1. Go to `/login` on the site (e.g. `https://chaniva24.github.io/Own-website/login`). It's not in the menu.
+2. Follow the steps there to create a GitHub *fine-grained token*: only the `Own-website` repo,
+   permission **Contents: Read and write**. Paste it in. Do this once per device.
+3. Open a hobby page and press **✏️ New post**. Add a title, write something, add photos, press **Publish**.
+   You can edit or delete posts the same way.
+
+Publishing saves the post and photos into this GitHub repo as one commit (your repo is the database).
+GitHub then rebuilds the site, so visitors see the post in about 1–2 minutes. You see it right away.
+Photos are shrunk to max 1600px automatically so the site stays fast.
 
 | What | Where |
 | --- | --- |
 | Posts (Markdown) | `src/content/hobbies/<hobby-id>/<date>-<title>.md` |
 | Photos | `public/hobbies/<hobby-id>/` |
 | Hobby list (id, icon, title, colour) | `hobbies` in `src/data/profile.js` |
+| GitHub repo used for saving | top of `src/lib/github.js` |
 
-The editor only exists in `npm run dev` (it's the `garden-editor.js` Vite plugin). The deployed site
-is read-only, so visitors can't post. Posts support `**bold**`, `*italic*`, `[links](https://…)`,
-`- lists`, `> quotes` and `## headings`.
+The token stays in your browser only. Visitors don't have one, so they can only read.
+Posts support `**bold**`, `*italic*`, `[links](https://…)`, `- lists`, `> quotes` and `## headings`.
 
-## Deploying
+> **Run `git pull` before you edit code on your laptop.** Posts you publish from the site are commits
+> on GitHub, so your laptop copy falls behind. Pulling first avoids "divergent branches" errors.
 
-Works on **Vercel** or **Netlify** (build: `npm run build`, output: `dist`).
-For single-page routing, add a rewrite of `/*` to `/index.html`
-(Netlify: create `public/_redirects` containing `/*  /index.html  200`).
+## Deploying (GitHub Pages, free)
+
+1. Push this repo to GitHub. It must be **public** for free GitHub Pages.
+2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Done. `.github/workflows/deploy.yml` builds and publishes on every push to `main`. The site lives at
+   `https://chaniva24.github.io/Own-website/`. Check progress in the repo's **Actions** tab.
+
+The workflow sets the `/Own-website/` base path and copies `index.html` to `404.html`, so links
+like `/about/hobbies/baking` work when opened directly.

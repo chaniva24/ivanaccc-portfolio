@@ -1,21 +1,22 @@
-// Only loaded while `npm run dev` runs (see Hobby.jsx). Saves through the garden-editor Vite plugin.
-import { useRef, useState } from 'react'
+// Only loaded when you're signed in (see Hobby.jsx). Saves posts + photos to the GitHub repo.
+import { useEffect, useRef, useState } from 'react'
+import { serializePost, photoSrc } from '../lib/posts.js'
+import { savePost, deletePost, photoName, rawUrl } from '../lib/github.js'
+
+const live = { rawUrl }
 
 const today = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-async function api(action, payload) {
-  const res = await fetch(`/__garden/${action}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-garden': '1' },
-    body: JSON.stringify(payload),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-  return data
-}
+const slugify = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50) || 'note'
 
 // Phone photos are huge; shrink to max 1600px JPEG so the site stays fast.
 async function shrink(file) {
@@ -37,7 +38,7 @@ async function shrink(file) {
   throw new Error(`Can't read “${file.name}”. Try saving it as JPG or PNG first.`)
 }
 
-export function DeletePost({ hobby, post }) {
+export function DeletePost({ token, hobby, post, onDone }) {
   const [busy, setBusy] = useState(false)
   return (
     <button
@@ -48,55 +49,57 @@ export function DeletePost({ hobby, post }) {
         if (!window.confirm(`Delete “${post.title || 'this post'}” and its photos?`)) return
         setBusy(true)
         try {
-          await api('delete', { hobby, slug: post.slug, photos: post.photos })
+          await deletePost(token, hobby, post)
+          onDone()
         } catch (e) {
           alert(e.message)
           setBusy(false)
         }
       }}
     >
-      🗑 Delete
+      {busy ? 'Deleting…' : '🗑 Delete'}
     </button>
   )
 }
 
-export default function HobbyEditor({ hobby, post, onDone }) {
+// photos in state: existing ones are strings ("/hobbies/<id>/x.jpg"); new ones are
+// { path, blob, preview } and only get uploaded when you press Publish.
+export default function HobbyEditor({ token, hobby, post, existingSlugs, onDone, onSaved }) {
   const [title, setTitle] = useState(post?.title ?? '')
   const [date, setDate] = useState(post?.date || today())
   const [body, setBody] = useState(post?.body ?? '')
   const [photos, setPhotos] = useState(post?.photos ?? [])
-  const [uploading, setUploading] = useState(0)
+  const [preparing, setPreparing] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const fileInput = useRef(null)
-  const original = useRef(new Set(post?.photos ?? []))
+  const latest = useRef(photos)
+  latest.current = photos
+
+  // free the preview images when the editor closes
+  useEffect(() => () => latest.current.forEach((p) => typeof p !== 'string' && URL.revokeObjectURL(p.preview)), [])
 
   async function addFiles(list) {
     setError('')
     const files = [...list].filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name))
-    setUploading((n) => n + files.length)
+    setPreparing((n) => n + files.length)
     for (const f of files) {
       try {
         const { blob, ext } = await shrink(f)
-        const res = await fetch(`/__garden/upload?hobby=${hobby}&ext=${ext}`, {
-          method: 'POST',
-          headers: { 'x-garden': '1' },
-          body: blob,
-        })
-        const data = await res.json()
-        if (!res.ok) throw new Error(data.error)
-        setPhotos((p) => [...p, data.url])
+        setPhotos((p) => [...p, { path: `/hobbies/${hobby}/${photoName(ext)}`, blob, preview: URL.createObjectURL(blob) }])
       } catch (e) {
         setError(e.message)
       }
-      setUploading((n) => n - 1)
+      setPreparing((n) => n - 1)
     }
   }
 
-  function removePhoto(url) {
-    setPhotos((p) => p.filter((x) => x !== url))
-    // freshly uploaded and not saved anywhere yet → tidy the file away
-    if (!original.current.has(url)) api('unlink', { hobby, photo: url }).catch(() => {})
+  function removePhoto(i) {
+    setPhotos((p) => {
+      const gone = p[i]
+      if (typeof gone !== 'string') URL.revokeObjectURL(gone.preview)
+      return p.filter((_, j) => j !== i)
+    })
   }
 
   function move(i, dir) {
@@ -111,27 +114,30 @@ export default function HobbyEditor({ hobby, post, onDone }) {
 
   async function save(e) {
     e.preventDefault()
+    if (!title.trim() && !body.trim() && !photos.length) return setError('Nothing to save yet')
     setSaving(true)
     setError('')
     try {
-      await api('save', { hobby, slug: post?.slug, title, date, body, photos })
-      // photos removed from an existing post get deleted once the post is saved
-      for (const url of original.current) if (!photos.includes(url)) api('unlink', { hobby, photo: url }).catch(() => {})
-      onDone()
+      let slug = post?.slug
+      if (!slug) {
+        const base = `${date}-${slugify(title)}`
+        slug = base
+        for (let i = 2; existingSlugs.includes(slug); i++) slug = `${base}-${i}`
+      }
+      const paths = photos.map((p) => (typeof p === 'string' ? p : p.path))
+      const added = photos.filter((p) => typeof p !== 'string')
+      const removed = (post?.photos ?? []).filter((p) => !paths.includes(p) && p.startsWith(`/hobbies/${hobby}/`))
+      await savePost(token, hobby, slug, serializePost({ title, date, photos: paths, body }), added, removed, !post)
+      onSaved()
     } catch (err) {
       setError(err.message)
       setSaving(false)
     }
   }
 
-  function cancel() {
-    for (const url of photos) if (!original.current.has(url)) api('unlink', { hobby, photo: url }).catch(() => {})
-    onDone()
-  }
-
   return (
     <form className="editor" onSubmit={save}>
-      <p className="editor__badge mono">✏️ {post ? 'editing post' : 'new post'} · only you see this (dev mode)</p>
+      <p className="editor__badge mono">✏️ {post ? 'editing post' : 'new post'} · only you see this</p>
 
       <label className="editor__field">
         <span className="mono">title</span>
@@ -168,20 +174,20 @@ export default function HobbyEditor({ hobby, post, onDone }) {
         <input ref={fileInput} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
       </div>
 
-      {(photos.length > 0 || uploading > 0) && (
+      {(photos.length > 0 || preparing > 0) && (
         <ul className="editor__thumbs">
-          {photos.map((url, i) => (
-            <li key={url}>
-              <img src={url} alt="" />
+          {photos.map((p, i) => (
+            <li key={typeof p === 'string' ? p : p.path}>
+              <img src={typeof p === 'string' ? photoSrc(p, live) : p.preview} alt="" />
               <div className="editor__thumb-tools">
                 <button type="button" onClick={() => move(i, -1)} aria-label="Move left" disabled={i === 0}>←</button>
-                <button type="button" onClick={() => removePhoto(url)} aria-label="Remove photo">✕</button>
+                <button type="button" onClick={() => removePhoto(i)} aria-label="Remove photo">✕</button>
                 <button type="button" onClick={() => move(i, 1)} aria-label="Move right" disabled={i === photos.length - 1}>→</button>
               </div>
             </li>
           ))}
-          {Array.from({ length: uploading }, (_, i) => (
-            <li key={`up${i}`} className="editor__thumb-loading mono">uploading…</li>
+          {Array.from({ length: preparing }, (_, i) => (
+            <li key={`up${i}`} className="editor__thumb-loading mono">preparing…</li>
           ))}
         </ul>
       )}
@@ -189,10 +195,10 @@ export default function HobbyEditor({ hobby, post, onDone }) {
       {error && <p className="editor__error">⚠️ {error}</p>}
 
       <div className="btn-row">
-        <button type="submit" className="btn btn--primary btn--small" disabled={saving || uploading > 0}>
-          {saving ? 'Saving…' : post ? 'Save changes' : '🌱 Publish post'}
+        <button type="submit" className="btn btn--primary btn--small" disabled={saving || preparing > 0}>
+          {saving ? 'Publishing…' : post ? 'Save changes' : '🌱 Publish post'}
         </button>
-        <button type="button" className="btn btn--small btn--ghost" onClick={cancel}>Cancel</button>
+        <button type="button" className="btn btn--small btn--ghost" onClick={onDone} disabled={saving}>Cancel</button>
       </div>
     </form>
   )

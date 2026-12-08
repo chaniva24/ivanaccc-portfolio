@@ -10,6 +10,7 @@ import ProjectDetail from './pages/ProjectDetail.jsx'
 import Contact from './pages/Contact.jsx'
 import Hobby from './pages/Hobby.jsx'
 import NotFound from './pages/NotFound.jsx'
+import Login from './pages/Login.jsx'
 
 // three.js is big, so the world loads in its own chunk while the UI shows right away
 const World = lazy(() => import('./world/World.jsx'))
@@ -85,6 +86,7 @@ export default function App() {
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:id" element={<ProjectDetail />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/login" element={<Login />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
