@@ -1,0 +1,185 @@
+.contact {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(28px, 4vw, 48px);
+  align-items: start;
+}
+
+/* ---------- Postcard form ---------- */
+.postcard {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  border: var(--border);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-1deg);
+  /* airmail stripe border */
+  outline: 10px solid transparent;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--rose) 0 14px,
+    var(--paper) 14px 22px,
+    var(--sky) 22px 36px,
+    var(--paper) 36px 44px
+  );
+  padding: 10px;
+}
+.postcard__left,
+.postcard__right {
+  background: var(--paper);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.postcard__left {
+  border-right: 2px dashed rgba(42, 39, 64, 0.35);
+}
+.postcard label {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.postcard textarea,
+.postcard input {
+  width: 100%;
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-style: italic;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  resize: vertical;
+  padding: 2px 0;
+  outline: none;
+}
+.postcard textarea {
+  /* ruled lines */
+  line-height: 32px;
+  background-image: repeating-linear-gradient(transparent 0 31px, rgba(42, 39, 64, 0.2) 31px 32px);
+  margin-bottom: 8px;
+}
+.postcard input {
+  border-bottom: 1.5px solid rgba(42, 39, 64, 0.3);
+}
+.postcard textarea:focus,
+.postcard input:focus {
+  background-color: rgba(255, 233, 168, 0.35);
+}
+.postcard__right {
+  justify-content: space-between;
+}
+.stamp {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  /* perforated edge */
+  outline: 4px dotted var(--paper);
+  outline-offset: -8px;
+  transform: rotate(5deg);
+  font-weight: 700;
+}
+.postcard__address {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 24px 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 17px;
+  word-break: break-word;
+}
+.postcard__address span {
+  border-bottom: 1.5px solid rgba(42, 39, 64, 0.3);
+  padding-bottom: 4px;
+}
+
+/* ---------- Side cards ---------- */
+.contact__side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.email-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 24px;
+  text-align: left;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--mint);
+  box-shadow: var(--shadow);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.email-card:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: var(--shadow-lg);
+}
+.email-card strong {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 26px);
+  word-break: break-all;
+}
+.email-card__spark {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  transition: transform 0.5s var(--ease);
+}
+.email-card:hover .email-card__spark {
+  transform: rotate(90deg) scale(1.2);
+}
+
+.socials {
+  display: grid;
+  gap: 12px;
+}
+.socials a {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  text-decoration: none;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.25s var(--ease);
+}
+.socials a:hover {
+  background: var(--c);
+  transform: translateX(6px);
+}
+
+@media (max-width: 960px) {
+  .contact {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .postcard {
+    grid-template-columns: 1fr;
+    transform: none;
+  }
+  .postcard__left {
+    border-right: 0;
+    border-bottom: 2px dashed rgba(42, 39, 64, 0.35);
+  }
+  .socials a {
+    grid-template-columns: 1fr auto;
+  }
+  .socials a .muted {
+    display: none;
+  }
+}

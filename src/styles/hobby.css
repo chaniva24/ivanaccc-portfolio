@@ -1,0 +1,356 @@
+/* ---------- Hobby page (side quest journal) ---------- */
+.hobby-page {
+  padding-top: 8px;
+  padding-bottom: 24px;
+}
+
+.hobby-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  margin-bottom: 22px;
+  border: var(--border);
+  border-radius: 28px 28px 28px 8px;
+  background: var(--c);
+  box-shadow: var(--shadow);
+}
+.hobby-hero__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 36px;
+  transform: rotate(-6deg);
+}
+.hobby-hero__kicker {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.hobby-hero__title {
+  font-size: clamp(34px, 6vw, 48px);
+  font-style: italic;
+  margin: 2px 0 6px;
+}
+.hobby-hero__note {
+  font-size: 15.5px;
+}
+
+.new-post {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+/* ---------- Posts ---------- */
+.posts {
+  display: grid;
+  gap: 22px;
+}
+.post {
+  padding: 20px 20px 22px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+.post__date {
+  display: inline-block;
+  padding: 2px 10px;
+  margin-bottom: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+}
+.post__title {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.post__photos {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.post__photos--2 {
+  grid-template-columns: 1fr 1fr;
+}
+.post__photos--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.post__photos--1 .post__photo {
+  aspect-ratio: 4 / 3;
+}
+.post__photo {
+  display: block;
+  padding: 0;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--cream);
+  cursor: zoom-in;
+}
+.post__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+.post__photo:hover img {
+  transform: scale(1.06);
+}
+.post__tools {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px dashed rgba(46, 59, 50, 0.2);
+}
+
+/* simple markdown body */
+.md {
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+}
+.md h3,
+.md h4 {
+  font-size: 20px;
+}
+.md h4 {
+  font-size: 17px;
+  font-family: var(--font-body);
+}
+.md ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 1.2em;
+  list-style: '✿  ';
+}
+.md blockquote {
+  margin: 0;
+  padding: 8px 14px;
+  border-left: 4px solid var(--leaf);
+  background: var(--sage);
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+}
+.md code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--cream);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.md a {
+  text-decoration-color: var(--leaf);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.hobby-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 20px;
+  border: 2.5px dashed rgba(46, 59, 50, 0.35);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--ink-soft);
+}
+.hobby-empty span {
+  font-size: 34px;
+}
+
+.hobby-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+/* ---------- Editor (dev mode only) ---------- */
+.editor {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  margin-bottom: 22px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  background-image: repeating-linear-gradient(transparent 0 31px, rgba(46, 59, 50, 0.06) 31px 32px);
+}
+.editor__badge {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.editor__field {
+  display: grid;
+  gap: 4px;
+}
+.editor__field > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.editor__field input,
+.editor__field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS from zooming in */
+  color: var(--ink);
+  resize: vertical;
+}
+.editor__field input:focus,
+.editor__field textarea:focus {
+  outline: none;
+  background: #fffbe6;
+  box-shadow: var(--shadow-sm);
+}
+.editor__field--date input {
+  max-width: 200px;
+}
+.editor__drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border: 2.5px dashed rgba(46, 59, 50, 0.4);
+  border-radius: 12px;
+  background: var(--cream);
+}
+.editor__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.editor__thumbs li {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cream);
+}
+.editor__thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.editor__thumb-tools {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+  background: linear-gradient(transparent, rgba(46, 59, 50, 0.55));
+}
+.editor__thumb-tools button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 12px;
+  line-height: 1;
+}
+.editor__thumb-tools button:disabled {
+  opacity: 0.35;
+}
+.editor__thumb-loading {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.editor__error {
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--rose);
+  font-weight: 600;
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 56px 16px;
+  background: rgba(30, 38, 32, 0.82);
+  animation: lb-in 0.2s ease both;
+}
+@keyframes lb-in {
+  from {
+    opacity: 0;
+  }
+}
+.lightbox img {
+  max-width: min(100%, 1100px);
+  max-height: 100%;
+  border: 3px solid var(--paper);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+.lightbox__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.lightbox__count {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--paper);
+}
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.lightbox__nav--prev {
+  left: 14px;
+}
+.lightbox__nav--next {
+  right: 14px;
+}
+
+@media (max-width: 480px) {
+  .hobby-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .post__photos--3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
