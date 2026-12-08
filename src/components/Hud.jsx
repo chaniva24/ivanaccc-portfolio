@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import Bgm from './Bgm.jsx'
 import { profile } from '../data/profile.js'
 import { useGarden, gardenStore } from '../lib/store.js'
 import { SEEDS } from '../world/layout.js'
@@ -35,6 +36,7 @@ export default function Hud() {
             {found}/{SEEDS.length}
           </span>
         </div>
+        <Bgm />
         {help && (
           <div className="help-card" role="dialog" aria-label="How to explore">
             <h3>How to explore</h3>
