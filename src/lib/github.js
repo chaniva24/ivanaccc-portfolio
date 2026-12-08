@@ -6,8 +6,10 @@
 // Visitors have no token, so they can only read.
 import { parsePost, sortPosts } from './posts.js'
 
-export const OWNER = 'chaniva24'
-export const REPO = 'Own-website'
+// The deploy workflow fills these in from the repo it runs in, so renaming the repo or your
+// GitHub account doesn't break posting. The fallbacks are only used for `npm run dev`.
+export const OWNER = import.meta.env.VITE_GH_OWNER || 'chaniva24'
+export const REPO = import.meta.env.VITE_GH_REPO || 'Own-website'
 export const BRANCH = 'main'
 
 const KEY = 'garden-gh-token'

@@ -30,9 +30,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # <name>.github.io repos are served at the root; any other repo at /<repo-name>/
+      - name: Build
+        run: |
+          case "$REPO" in
+            *.github.io) export BASE_PATH=/ ;;
+            *) export BASE_PATH="/$REPO/" ;;
+          esac
+          npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          REPO: ${{ github.event.repository.name }}
+          VITE_GH_OWNER: ${{ github.repository_owner }}
+          VITE_GH_REPO: ${{ github.event.repository.name }}
       # GitHub Pages has no SPA rewrites: serve the app for unknown paths so /about etc. work
       - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
