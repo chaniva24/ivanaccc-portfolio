@@ -48,8 +48,8 @@ Each hobby card on the About page opens its own page at `/about/hobbies/<id>`.
 
 **Writing a post (from your phone or the live site):**
 
-1. Go to `/login` on the site (e.g. `https://chaniva24.github.io/Own-website/login`). It's not in the menu.
-2. Follow the steps there to create a GitHub *fine-grained token*: only the `Own-website` repo,
+1. Go to `/login` on the site (e.g. `https://chaniva24.github.io/ivanaccc-portfolio/login`). It's not in the menu.
+2. Follow the steps there to create a GitHub *fine-grained token*: only the `ivanaccc-portfolio` repo,
    permission **Contents: Read and write**. Paste it in. Do this once per device.
 3. Open a hobby page and press **✏️ New post**. Add a title, write something, add photos, press **Publish**.
    You can edit or delete posts the same way.
@@ -76,7 +76,7 @@ Posts support `**bold**`, `*italic*`, `[links](https://…)`, `- lists`, `> quot
 1. Push this repo to GitHub. It must be **public** for free GitHub Pages.
 2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Done. `.github/workflows/deploy.yml` builds and publishes on every push to `main`. The site lives at
-   `https://chaniva24.github.io/Own-website/`. Check progress in the repo's **Actions** tab.
+   `https://chaniva24.github.io/ivanaccc-portfolio/`. Check progress in the repo's **Actions** tab.
 
-The workflow sets the `/Own-website/` base path and copies `index.html` to `404.html`, so links
+The workflow sets the `/ivanaccc-portfolio/` base path and copies `index.html` to `404.html`, so links
 like `/about/hobbies/baking` work when opened directly.
