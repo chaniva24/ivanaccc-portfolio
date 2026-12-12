@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Html, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import fontUrl from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff?url'
@@ -9,10 +10,31 @@ import { profile } from '../data/profile.js'
 
 const INK = '#2e3b32'
 
+// UI that sits above the garden: a label touching any of these is hidden whole, never half-covered
+const BLOCKERS = '.hud-badge, .hud-nav, .hud-corner, .help-card, .panel, .welcome, .welcome-pill, .toast'
+const PAD = 6
+
+function overlapsUi(el) {
+  const r = el.getBoundingClientRect()
+  for (const b of document.querySelectorAll(BLOCKERS)) {
+    const o = b.getBoundingClientRect()
+    if (r.left < o.right + PAD && r.right > o.left - PAD && r.top < o.bottom + PAD && r.bottom > o.top - PAD) return true
+  }
+  return false
+}
+
 // ---------- clickable station + floating label ----------
 function Station({ station, onStation, children }) {
   const near = useGarden((s) => s.near === station.id)
   const [hover, setHover] = useState(false)
+  const [blocked, setBlocked] = useState(false)
+  const label = useRef(null)
+  const tick = useRef(0)
+  useFrame(() => {
+    if (!label.current || ++tick.current % 6) return
+    const b = overlapsUi(label.current)
+    setBlocked((prev) => (prev === b ? prev : b))
+  })
   return (
     <group position={station.pos}>
       <group
@@ -34,7 +56,10 @@ function Station({ station, onStation, children }) {
       </group>
       <Html position={[0, station.labelY, 0]} center zIndexRange={[30, 0]}>
         <button
-          className={`world-label ${near ? 'is-near' : ''} ${hover ? 'is-hover' : ''}`}
+          ref={label}
+          className={`world-label ${near ? 'is-near' : ''} ${hover ? 'is-hover' : ''} ${blocked ? 'is-blocked' : ''}`}
+          aria-hidden={blocked || undefined}
+          tabIndex={blocked ? -1 : undefined}
           onClick={() => onStation(station, true)}
         >
           <strong>{station.label}</strong>

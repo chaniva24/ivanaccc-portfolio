@@ -271,7 +271,7 @@ button.hud-btn:hover {
   line-height: 1.2;
   white-space: nowrap;
   transform-origin: 50% 100%;
-  transition: transform 0.3s var(--ease), background 0.2s;
+  transition: transform 0.3s var(--ease), background 0.2s, opacity 0.2s;
   user-select: none;
 }
 .world-label strong {
@@ -292,6 +292,10 @@ button.hud-btn:hover {
 .world-label.is-hover,
 .world-label:hover {
   transform: translateY(-3px);
+}
+.world-label.is-blocked {
+  opacity: 0;
+  pointer-events: none;
 }
 .world-label.is-near {
   background: var(--butter);
@@ -608,6 +612,18 @@ button.hud-btn:hover {
   }
   .hud-music__slider {
     width: 72px;
+  }
+  .world-label {
+    padding: 5px 10px 6px;
+    border-radius: 11px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .world-label strong {
+    font-size: 13.5px;
+  }
+  .world-label span,
+  .world-label em {
+    font-size: 10px;
   }
   .help-card {
     top: 54px;
